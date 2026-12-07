@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Transactions — CarbonIQ
+{% if total_pages and total_pages > 1 %}
+<div class="pagination-bar" style="display:flex;gap:12px;align-items:center;justify-content:center;padding:18px">
+  {% set qs = {'search': search, 'status': selected_status, 'blockchain': selected_blockchain} %}
+  {% if page > 1 %}
+    <a class="secondary-button"
+       href="{{ url_for('transactions', page=page-1, **qs) }}">« Prev</a>
+  {% endif %}
+  <span>Page {{ page }} of {{ total_pages }} &nbsp;•&nbsp; {{ total }} records</span>
+  {% if page < total_pages %}
+    <a class="secondary-button"
+       href="{{ url_for('transactions', page=page+1, **qs) }}">Next »</a>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow">TRANSACTION INTELLIGENCE</span>
+    <h1>Carbon <span>Transactions</span></h1>
+    <p>Manage, query, and inspect carbon-credit transaction records.</p>
+  </div>
+  {% if current_role == 'admin' %}
+  <a class="primary-button" href="{{ url_for('new_transaction') }}">+ Add Transaction</a>
+  {% endif %}
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+    <div class="panel" role="status" style="padding:12px 16px;margin-bottom:12px">
+      {{ message }}
+    </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<style>
+.tx-filters { display:grid; grid-template-columns:minmax(220px,2fr) 1fr 1fr auto auto; gap:12px; align-items:end; }
+.tx-filters input,.tx-filters select {
+  width:100%;box-sizing:border-box;padding:12px;border:1px solid #d7e2d8;
+  border-radius:10px;background:var(--surface,#fff);color:inherit;font:inherit;
+}
+.tx-actions { display:flex;gap:8px;align-items:center; }
+.tx-actions a,.tx-actions button { font:inherit;font-size:12px; }
+.tx-edit { text-decoration:none;padding:7px 10px;border:1px solid #d7e2d8;border-radius:8px; }
+.tx-delete { padding:7px 10px;border:1px solid #e8b7b7;border-radius:8px;background:transparent;color:#c0392b;cursor:pointer; }
+@media(max-width:850px) { .tx-filters { grid-template-columns:1fr 1fr; } }
+@media(max-width:520px) { .tx-filters { grid-template-columns:1fr; } }
+</style>
+
+<div class="panel" style="padding:18px;margin-bottom:20px">
+  <form class="tx-filters" method="GET" action="{{ url_for('transactions') }}">
+    <div>
+      <label for="search">Search records</label>
+      <input id="search" name="search" value="{{ search }}"
+             placeholder="Transaction, buyer, project, blockchain...">
+    </div>
+    <div>
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">All statuses</option>
+        {% for item in statuses %}
+        <option value="{{ item.status }}"
+          {% if selected_status == item.status %}selected{% endif %}>
+          {{ item.status }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="blockchain">Blockchain</label>
+      <select id="blockchain" name="blockchain">
+        <option value="">All blockchains</option>
+        {% for item in blockchains %}
+        <option value="{{ item.blockchain }}"
+          {% if selected_blockchain == item.blockchain %}selected{% endif %}>
+          {{ item.blockchain }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="primary-button" type="submit">Apply Filters</button>
+    <a class="secondary-button" href="{{ url_for('transactions') }}">Reset</a>
+  </form>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <div>
+      <span class="eyebrow">TRANSACTION LEDGER</span>
+      <h2>{{ transactions|length }} records</h2>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Transaction</th><th>Project</th><th>Blockchain</th>
+          <th>Buyer</th><th>Credits</th><th>Value</th>
+          <th>Status</th><th>Time</th>
+          {% if current_role == 'admin' %}<th>Actions</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+      {% for row in transactions %}
+        <tr>
+          <td><span class="tx-id">{{ row.transaction_id }}</span></td>
+          <td>{{ row.project_name or "—" }}</td>
+          <td><span class="chain">{{ row.blockchain or "Unknown" }}</span></td>
+          <td>{{ row.buyer or "—" }}</td>
+          <td>{{ "{:,.2f}".format(row.credits or 0) }}</td>
+          <td>${{ "{:,.2f}".format(row.price_usd or 0) }}</td>
+          <td><span class="status {{ (row.status or 'unknown')|lower }}">{{ row.status or "Unknown" }}</span></td>
+          <td>{{ row.created_at or "—" }}</td>
+          {% if current_role == 'admin' %}
+          <td>
+            <div class="tx-actions">
+              <a class="tx-edit" href="{{ url_for('edit_transaction', row_id=row.id) }}">Edit</a>
+              <form method="POST" action="{{ url_for('delete_transaction', row_id=row.id) }}"
+                    onsubmit="return confirm('Delete this transaction permanently?');">
+                <button class="tx-delete" type="submit">Delete</button>
+              </form>
+            </div>
+          </td>
+          {% endif %}
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="{{ 9 if current_role == 'admin' else 8 }}"
+              style="text-align:center;padding:30px">
+            No transactions match your filters.
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

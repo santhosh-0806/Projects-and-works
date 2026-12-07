@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}{{ "Add" if mode == "new" else "Edit" }} Transaction — CarbonIQ{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow">TRANSACTION MANAGEMENT</span>
+    <h1>{{ "Add Carbon Transaction" if mode == "new" else "Edit Carbon Transaction" }}</h1>
+    <p>Enter transaction details and save them to the CarbonIQ database.</p>
+  </div>
+  <a class="secondary-button" href="{{ url_for('transactions') }}">← Back to transactions</a>
+</div>
+
+<style>
+.tx-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.tx-field { display:flex; flex-direction:column; gap:7px; }
+.tx-field label { font-size:13px; font-weight:600; }
+.tx-field input,.tx-field select {
+  width:100%; box-sizing:border-box; padding:12px;
+  border:1px solid #d7e2d8; border-radius:10px;
+  background:var(--surface,#fff); color:inherit; font:inherit;
+}
+.tx-form-actions { display:flex; gap:12px; margin-top:22px; }
+@media(max-width:650px) { .tx-form-grid { grid-template-columns:1fr; } }
+</style>
+
+<div class="panel" style="padding:24px;max-width:950px">
+  <form method="POST">
+    <div class="tx-form-grid">
+      <div class="tx-field">
+        <label for="transaction_id">Transaction ID *</label>
+        <input id="transaction_id" name="transaction_id" required
+               value="{{ record.get('transaction_id', '') }}"
+               placeholder="e.g. CARBON-2026-001">
+      </div>
+
+      <div class="tx-field">
+        <label for="tx_hash">Transaction Hash</label>
+        <input id="tx_hash" name="tx_hash"
+               value="{{ record.get('tx_hash', '') }}"
+               placeholder="Optional blockchain hash">
+      </div>
+
+      <div class="tx-field">
+        <label for="project_name">Project Name</label>
+        <input id="project_name" name="project_name"
+               value="{{ record.get('project_name', '') }}"
+               placeholder="e.g. Solar Energy Project">
+      </div>
+
+      <div class="tx-field">
+        <label for="blockchain">Blockchain *</label>
+        <select id="blockchain" name="blockchain" required>
+          {% for chain in ['Polygon','Ethereum','Solana','Bitcoin','Other'] %}
+          <option value="{{ chain }}"
+            {% if record.get('blockchain', 'Polygon') == chain %}selected{% endif %}>
+            {{ chain }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="tx-field">
+        <label for="buyer">Buyer</label>
+        <input id="buyer" name="buyer"
+               value="{{ record.get('buyer', '') }}"
+               placeholder="Buyer or organization">
+      </div>
+
+      <div class="tx-field">
+        <label for="status">Status *</label>
+        <select id="status" name="status" required>
+          {% for state in ['pending','completed','retired','cancelled'] %}
+          <option value="{{ state }}"
+            {% if record.get('status', 'completed')|lower == state %}selected{% endif %}>
+            {{ state|title }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="tx-field">
+        <label for="credits">Carbon Credits *</label>
+        <input id="credits" name="credits" type="number" min="0" step="0.01" required
+               value="{{ record.get('credits', '') }}">
+      </div>
+
+      <div class="tx-field">
+        <label for="price_usd">Transaction Value (USD) *</label>
+        <input id="price_usd" name="price_usd" type="number" min="0" step="0.01" required
+               value="{{ record.get('price_usd', '') }}">
+      </div>
+
+      <div class="tx-field">
+        <label for="co2e_tons">CO₂ Equivalent (tonnes)</label>
+        <input id="co2e_tons" name="co2e_tons" type="number" min="0" step="0.01"
+               value="{{ record.get('co2e_tons', '') }}">
+      </div>
+
+      <div class="tx-field">
+        <label for="credit_class">Credit Class</label>
+        <input id="credit_class" name="credit_class"
+               value="{{ record.get('credit_class', '') }}"
+               placeholder="e.g. Renewable Energy">
+      </div>
+
+      <div class="tx-field">
+        <label for="vintage_year">Vintage Year</label>
+        <input id="vintage_year" name="vintage_year" type="number"
+               min="1900" max="2200"
+               value="{{ record.get('vintage_year', '') }}">
+      </div>
+
+      <div class="tx-field">
+        <label for="created_at">Transaction Date and Time</label>
+        <input id="created_at" name="created_at" type="datetime-local"
+               value="{{ record.get('created_at', '') }}">
+      </div>
+    </div>
+
+    <div class="tx-form-actions">
+      <button class="primary-button" type="submit">
+        {{ "Save Transaction" if mode == "new" else "Update Transaction" }}
+      </button>
+      <a class="secondary-button" href="{{ url_for('transactions') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

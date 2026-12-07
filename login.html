@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1"
+>
+
+<title>
+CarbonIQ Login
+</title>
+
+<link
+rel="stylesheet"
+href="{{ url_for('static', filename='css/style.css') }}"
+>
+
+</head>
+
+
+<body class="login-page">
+
+<div class="login-left">
+
+<div class="login-logo">
+🌿 Carbon<span>IQ</span>
+</div>
+
+
+<div class="login-copy">
+
+<span>
+CARBON CREDIT INTELLIGENCE
+</span>
+
+<h1>
+Turn carbon data into
+<span>climate insight.</span>
+</h1>
+
+<p>
+A Big Data platform combining Hadoop,
+Kafka, Spark and PostgreSQL for
+near-real-time carbon-credit intelligence.
+</p>
+
+</div>
+
+
+<div class="large-mascot">
+
+<div>
+🌱
+</div>
+
+</div>
+
+</div>
+
+
+<div class="login-right">
+
+<div class="login-box">
+
+<span class="eyebrow">
+WELCOME BACK
+</span>
+
+<h2>
+Enter CarbonIQ
+</h2>
+
+<p>
+Access your climate intelligence workspace.
+</p>
+
+
+{% with messages =
+get_flashed_messages(
+with_categories=true
+) %}
+
+{% for category, message in messages %}
+
+<div class="flash {{ category }}">
+{{ message }}
+</div>
+
+{% endfor %}
+
+{% endwith %}
+
+
+<form method="POST">
+
+<label>
+Email
+</label>
+
+<input
+type="email"
+name="email"
+placeholder="admin@carboniq.com"
+required
+>
+
+
+<label>
+Password
+</label>
+
+<input
+type="password"
+name="password"
+placeholder="••••••••"
+required
+>
+
+
+<button class="primary-button">
+Enter Dashboard →
+</button>
+
+</form>
+
+
+<div class="demo">
+
+<strong>
+Demo account
+</strong>
+
+<div>
+admin@carboniq.com
+</div>
+
+<small>
+Password: admin123
+</small>
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+
+</html>

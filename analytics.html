@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}
+Analytics — CarbonIQ
+{% endblock %}
+
+
+{% block content %}
+
+<div class="page-header">
+
+<div>
+
+<span class="eyebrow">
+DATA EXPLORATION
+</span>
+
+<h1>
+Carbon <span>Analytics</span>
+</h1>
+
+<p>
+Interactive analytics generated from the PostgreSQL carbon dataset.
+</p>
+
+</div>
+
+</div>
+
+
+<div class="chart-grid">
+
+<div class="panel chart-large">
+
+<div class="panel-header">
+
+<div>
+
+<span class="eyebrow">
+TIME SERIES
+</span>
+
+<h2>
+Daily carbon-credit volume
+</h2>
+
+</div>
+
+</div>
+
+<div class="chart-box">
+<canvas id="analyticsCredits"></canvas>
+</div>
+
+</div>
+
+
+<div class="panel">
+
+<div class="panel-header">
+
+<div>
+
+<span class="eyebrow">
+BLOCKCHAIN
+</span>
+
+<h2>
+Network comparison
+</h2>
+
+</div>
+
+</div>
+
+<div class="chart-box">
+<canvas id="analyticsBlockchain"></canvas>
+</div>
+
+</div>
+
+</div>
+
+
+<div class="panel">
+
+<div class="panel-header">
+
+<div>
+
+<span class="eyebrow">
+DATA TABLE
+</span>
+
+<h2>
+Daily aggregation
+</h2>
+
+</div>
+
+</div>
+
+
+<div class="table-wrap">
+
+<table>
+
+<thead>
+
+<tr>
+<th>Date</th>
+<th>Transactions</th>
+<th>Credits</th>
+<th>Volume</th>
+<th>CO₂e</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for row in daily %}
+
+<tr>
+
+<td>
+{{ row.day }}
+</td>
+
+<td>
+{{ row.transactions }}
+</td>
+
+<td>
+{{ "{:,.2f}".format(row.credits) }}
+</td>
+
+<td>
+${{ "{:,.2f}".format(row.volume) }}
+</td>
+
+<td>
+{{ "{:,.2f}".format(row.co2) }}
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+const dailyData = {{ daily|tojson }};
+
+const blockchainData =
+{{ blockchain|tojson }};
+
+
+createAnalyticsCharts(
+dailyData,
+blockchainData
+);
+
+</script>
+
+{% endblock %}

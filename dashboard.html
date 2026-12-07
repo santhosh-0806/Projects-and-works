@@ -1,0 +1,414 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dashboard — CarbonIQ
+{% endblock %}
+
+
+{% block content %}
+
+<div class="page-header">
+
+<div>
+
+<span class="eyebrow">
+CARBON INTELLIGENCE CENTER
+</span>
+
+<h1>
+Good morning,
+<span>{{ (current_user or 'Guest').split()[0] }}</span> 🌿
+</h1>
+
+<p>
+Monitor carbon-credit activity across your Big Data pipeline.
+</p>
+
+</div>
+
+
+<div class="system-status">
+<span></span>
+Pipeline operational
+</div>
+
+</div>
+
+
+<!-- KPI -->
+
+<div class="kpi-grid">
+
+<div class="kpi green">
+
+<div class="kpi-icon">
+↗
+</div>
+
+<small>
+TRANSACTIONS
+</small>
+
+<strong id="transactionsKpi">
+{{ stats.transactions }}
+</strong>
+
+<span>
+Live database count
+</span>
+
+</div>
+
+
+<div class="kpi blue">
+
+<div class="kpi-icon">
+◉
+</div>
+
+<small>
+CARBON CREDITS
+</small>
+
+<strong id="creditsKpi">
+{{ "{:,.0f}".format(stats.credits) }}
+</strong>
+
+<span>
+Credits processed
+</span>
+
+</div>
+
+
+<div class="kpi orange">
+
+<div class="kpi-icon">
+$
+</div>
+
+<small>
+TRANSACTION VALUE
+</small>
+
+<strong>
+${{ "{:,.0f}".format(stats.volume) }}
+</strong>
+
+<span>
+Total market value
+</span>
+
+</div>
+
+
+<div class="kpi purple">
+
+<div class="kpi-icon">
+♻
+</div>
+
+<small>
+CO₂e REPRESENTED
+</small>
+
+<strong>
+{{ "{:,.0f}".format(stats.co2) }}
+</strong>
+
+<span>
+Tonnes CO₂e
+</span>
+
+</div>
+
+</div>
+
+
+<!-- CHARTS -->
+
+<div class="chart-grid">
+
+<div class="panel chart-large">
+
+<div class="panel-header">
+
+<div>
+
+<span class="eyebrow">
+TREND ANALYTICS
+</span>
+
+<h2>
+Carbon credit activity
+</h2>
+
+</div>
+
+<span class="chart-badge">
+Spark / PostgreSQL
+</span>
+
+</div>
+
+<div class="chart-box">
+<canvas id="creditsTrend"></canvas>
+</div>
+
+</div>
+
+
+<div class="panel">
+
+<div class="panel-header">
+
+<div>
+
+<span class="eyebrow">
+NETWORK ANALYSIS
+</span>
+
+<h2>
+Blockchain distribution
+</h2>
+
+</div>
+
+</div>
+
+<div class="chart-box">
+<canvas id="blockchainChart"></canvas>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- SECOND CHART ROW -->
+
+<div class="chart-grid">
+
+<div class="panel">
+
+<div class="panel-header">
+
+<div>
+
+<span class="eyebrow">
+MARKET ACTIVITY
+</span>
+
+<h2>
+Transaction volume
+</h2>
+
+</div>
+
+</div>
+
+<div class="chart-box">
+<canvas id="volumeChart"></canvas>
+</div>
+
+</div>
+
+
+<div class="panel">
+
+<div class="panel-header">
+
+<div>
+
+<span class="eyebrow">
+ENVIRONMENTAL IMPACT
+</span>
+
+<h2>
+CO₂e represented
+</h2>
+
+</div>
+
+</div>
+
+<div class="chart-box">
+<canvas id="co2Chart"></canvas>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- LIVE -->
+
+<div class="panel live-panel">
+
+<div class="panel-header">
+
+<div>
+
+<span class="eyebrow">
+NEAR-REAL-TIME STREAM
+</span>
+
+<h2>
+Latest carbon transactions
+</h2>
+
+</div>
+
+<div class="stream-status">
+<span></span>
+Kafka → Spark → PostgreSQL
+</div>
+
+</div>
+
+
+<div
+id="liveFeed"
+class="live-feed"
+>
+
+{% for row in recent %}
+
+<div class="live-item">
+
+<div class="transaction-icon">
+↗
+</div>
+
+<div>
+
+<strong>
+{{ row.transaction_id }}
+</strong>
+
+<small>
+{{ row.project_name or "Carbon project" }}
+·
+{{ row.blockchain }}
+</small>
+
+</div>
+
+<div class="live-credits">
+
+<strong>
+{{ "{:,.0f}".format(row.credits) }}
+</strong>
+
+<small>
+credits
+</small>
+
+</div>
+
+<span class="status {{ row.status|lower }}">
+{{ row.status }}
+</span>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+
+<!-- PROJECTS -->
+
+<div class="panel">
+
+<div class="panel-header">
+
+<div>
+
+<span class="eyebrow">
+PORTFOLIO
+</span>
+
+<h2>
+Top carbon projects
+</h2>
+
+</div>
+
+<a href="/projects">
+View projects →
+</a>
+
+</div>
+
+
+<div class="project-grid">
+
+{% for project in projects %}
+
+<div class="project-card">
+
+<div class="project-art">
+
+{% if loop.index == 1 %}
+🌳
+{% elif loop.index == 2 %}
+☀️
+{% elif loop.index == 3 %}
+🌊
+{% elif loop.index == 4 %}
+🌬️
+{% else %}
+🌱
+{% endif %}
+
+</div>
+
+<div>
+
+<span class="project-type">
+CARBON PROJECT
+</span>
+
+<h3>
+{{ project.project_name }}
+</h3>
+
+<small>
+{{ project.transactions }}
+transactions
+</small>
+
+</div>
+
+<div class="project-number">
+
+{{ "{:,.0f}".format(project.credits) }}
+
+<span>
+credits
+</span>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="{{ url_for(
+'static',
+filename='js/charts.js'
+) }}"></script>
+
+{% endblock %}

@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+
+{% block title %}
+Hadoop & Spark — CarbonIQ
+{% endblock %}
+
+
+{% block content %}
+
+<div class="page-header">
+
+<div>
+
+<span class="eyebrow">
+BIG DATA PIPELINE
+</span>
+
+<h1>
+Hadoop <span>×</span> Spark
+</h1>
+
+<p>
+Historical and near-real-time processing architecture.
+</p>
+
+</div>
+
+<div class="system-status">
+<span></span>
+Pipeline architecture active
+</div>
+
+</div>
+
+
+<!-- ARCHITECTURE -->
+
+<div class="panel architecture">
+
+<div class="panel-header">
+
+<div>
+
+<span class="eyebrow">
+DATA FLOW
+</span>
+
+<h2>
+CarbonIQ Big Data architecture
+</h2>
+
+</div>
+
+</div>
+
+
+<div class="pipeline">
+
+<div class="pipeline-node source">
+<span>🌍</span>
+<strong>Carbon Data</strong>
+<small>Bridge.eco / Public source</small>
+</div>
+
+<div class="arrow">
+→
+</div>
+
+<div class="pipeline-node">
+<span>▦</span>
+<strong>HDFS</strong>
+<small>Historical storage</small>
+</div>
+
+<div class="arrow">
+→
+</div>
+
+<div class="pipeline-node orange-node">
+<span>⚙</span>
+<strong>Hadoop</strong>
+<small>MapReduce</small>
+</div>
+
+<div class="arrow">
+→
+</div>
+
+<div class="pipeline-node blue-node">
+<span>✦</span>
+<strong>Spark</strong>
+<small>Batch analytics</small>
+</div>
+
+<div class="arrow">
+→
+</div>
+
+<div class="pipeline-node green-node">
+<span>▣</span>
+<strong>PostgreSQL</strong>
+<small>Analytics store</small>
+</div>
+
+</div>
+
+
+<div class="stream-path">
+
+<span>
+⚡ Near-real-time:
+</span>
+
+<strong>
+Bridge.eco
+</strong>
+
+→
+
+<strong>
+Python Collector
+</strong>
+
+→
+
+<strong>
+Kafka
+</strong>
+
+→
+
+<strong>
+Spark Streaming
+</strong>
+
+→
+
+<strong>
+PostgreSQL
+</strong>
+
+</div>
+
+</div>
+
+
+<!-- PROCESSING -->
+
+<div class="chart-grid">
+
+<div class="panel">
+
+<span class="eyebrow">
+HADOOP MAPREDUCE
+</span>
+
+<h2>
+Historical aggregation
+</h2>
+
+<p>
+Python mapper groups carbon credits by blockchain,
+while the reducer calculates aggregate credit volume.
+</p>
+
+
+<div class="tech-status">
+
+<div>
+<span class="status-dot green-dot"></span>
+HDFS storage
+</div>
+
+<div>
+<span class="status-dot orange-dot"></span>
+Mapper
+</div>
+
+<div>
+<span class="status-dot blue-dot"></span>
+Reducer
+</div>
+
+</div>
+
+</div>
+
+
+<div class="panel">
+
+<span class="eyebrow">
+SPARK STREAMING
+</span>
+
+<h2>
+Near-real-time processing
+</h2>
+
+<p>
+Kafka transactions are consumed by Spark Structured
+Streaming and persisted into PostgreSQL.
+</p>
+
+
+<div class="tech-status">
+
+<div>
+<span class="status-dot green-dot"></span>
+Kafka source
+</div>
+
+<div>
+<span class="status-dot orange-dot"></span>
+15-second micro-batches
+</div>
+
+<div>
+<span class="status-dot blue-dot"></span>
+PostgreSQL sink
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- RESULTS -->
+
+<div class="panel">
+
+<div class="panel-header">
+
+<div>
+
+<span class="eyebrow">
+STREAM ANALYTICS
+</span>
+
+<h2>
+Processed windows
+</h2>
+
+</div>
+
+</div>
+
+
+<div class="table-wrap">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Window</th>
+<th>Blockchain</th>
+<th>Transactions</th>
+<th>Credits</th>
+<th>Value</th>
+<th>Processing</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for row in analytics %}
+
+<tr>
+
+<td>
+{{ row.window_start }}
+</td>
+
+<td>
+{{ row.blockchain }}
+</td>
+
+<td>
+{{ row.transaction_count }}
+</td>
+
+<td>
+{{ "{:,.2f}".format(row.total_credits) }}
+</td>
+
+<td>
+${{ "{:,.2f}".format(row.total_value) }}
+</td>
+
+<td>
+<span class="status completed">
+{{ row.processing_type }}
+</span>
+</td>
+
+</tr>
+
+{% else %}
+
+<tr>
+
+<td colspan="6" class="empty">
+
+No Spark streaming windows recorded yet.
+
+<br>
+
+Start the Kafka → Spark Streaming pipeline
+to populate this table.
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}
+Projects — CarbonIQ
+{% endblock %}
+
+
+{% block content %}
+
+<div class="page-header">
+
+<div>
+
+<span class="eyebrow">
+CARBON PORTFOLIO
+</span>
+
+<h1>
+Climate <span>Projects</span>
+</h1>
+
+<p>
+Projects contributing to the carbon-credit ecosystem.
+</p>
+
+</div>
+
+</div>
+
+
+<div class="project-grid projects-page">
+
+{% for project in projects %}
+
+<div class="project-card large">
+
+<div class="project-art">
+
+{% if loop.index % 4 == 1 %}
+🌳
+{% elif loop.index % 4 == 2 %}
+☀️
+{% elif loop.index % 4 == 3 %}
+🌊
+{% else %}
+🌬️
+{% endif %}
+
+</div>
+
+
+<div>
+
+<span class="project-type">
+{{ project.project_type or "Carbon project" }}
+</span>
+
+<h2>
+{{ project.name }}
+</h2>
+
+<p>
+{{ project.developer }}
+</p>
+
+<p>
+📍 {{ project.location }}
+</p>
+
+</div>
+
+
+<div class="project-metrics">
+
+<div>
+
+<small>
+AVAILABLE
+</small>
+
+<strong>
+{{ "{:,.0f}".format(project.credits_available or 0) }}
+</strong>
+
+</div>
+
+
+<div>
+
+<small>
+TRADED
+</small>
+
+<strong>
+{{ "{:,.0f}".format(project.traded_credits or 0) }}
+</strong>
+
+</div>
+
+
+<div>
+
+<small>
+PRICE
+</small>
+
+<strong>
+${{ "{:.2f}".format(project.price_per_credit or 0) }}
+</strong>
+
+</div>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% endblock %}

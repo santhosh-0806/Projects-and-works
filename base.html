@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0"
+>
+
+<title>
+{% block title %}CarbonIQ{% endblock %}
+</title>
+
+<link
+rel="stylesheet"
+href="{{ url_for('static', filename='css/style.css') }}"
+>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar">
+
+<div class="brand">
+
+<div class="brand-logo">
+🌿
+</div>
+
+<div>
+
+<strong>
+Carbon<span>IQ</span>
+</strong>
+
+<small>
+BIG DATA • CLIMATE INTELLIGENCE
+</small>
+
+</div>
+
+</div>
+
+
+<nav>
+
+<div class="nav-title">
+MAIN
+</div>
+
+<a href="/">
+<span>⌂</span>
+Dashboard
+</a>
+
+<a href="/analytics">
+<span>◈</span>
+Analytics
+</a>
+
+<a href="/transactions">
+<span>↗</span>
+Transactions
+</a>
+
+<a href="/projects">
+<span>♧</span>
+Projects
+</a>
+
+
+<div class="nav-title">
+BIG DATA
+</div>
+
+<a href="/bigdata">
+<span>▦</span>
+Hadoop & Spark
+</a>
+
+</nav>
+
+
+<div class="eco-mascot">
+
+<div class="mascot-face">
+🌱
+</div>
+
+<strong>
+Eco
+</strong>
+
+<small>
+Your carbon intelligence companion
+</small>
+
+</div>
+
+
+<a
+class="logout"
+href="/logout"
+>
+⇥ Sign out
+</a>
+
+</aside>
+
+
+<main class="main">
+
+<header class="topbar">
+
+<div>
+
+<span class="live-dot"></span>
+
+<span class="live-text">
+CARBONIQ SYSTEM
+</span>
+
+</div>
+
+
+<div class="profile">
+
+<div class="avatar">
+{{ ((current_user or 'G')[0])|upper }}
+</div>
+
+<div>
+
+<strong>
+{{ current_user }}
+</strong>
+
+<small>
+{{ current_role }}
+</small>
+
+</div>
+
+</div>
+
+</header>
+
+
+<section class="content">
+
+{% with messages =
+get_flashed_messages(
+with_categories=true
+) %}
+
+{% for category, message in messages %}
+
+<div class="flash {{ category }}">
+{{ message }}
+</div>
+
+{% endfor %}
+
+{% endwith %}
+
+
+{% block content %}
+{% endblock %}
+
+</section>
+
+</main>
+
+</div>
+
+
+<script
+src="{{ url_for('static', filename='js/dashboard.js') }}"
+></script>
+
+{% block scripts %}
+{% endblock %}
+
+
+<!-- CarbonIQ Tree Guardian -->
+<div class="carbon-mascot" aria-label="CarbonIQ forest guardian mascot">
+  <div class="mascot-message">
+    <strong>Sprout 🌿</strong>
+    Growing a greener future, one carbon credit at a time!
+  </div>
+  <div class="tree-guardian" role="img" aria-label="Friendly tree guardian">
+    <div class="guardian-crown"></div>
+    <div class="guardian-face">
+      <span class="guardian-eye left"></span>
+      <span class="guardian-eye right"></span>
+      <span class="guardian-smile"></span>
+    </div>
+    <div class="guardian-arm left"></div>
+    <div class="guardian-arm right"></div>
+    <div class="guardian-body"></div>
+    <div class="guardian-foot left"></div>
+    <div class="guardian-foot right"></div>
+  </div>
+</div>
+\n
+<!-- CarbonIQ Theme Changer -->
+<div id="themeSwitcher" class="theme-switcher">
+  <button id="themeToggle" type="button"
+          class="theme-toggle" aria-expanded="false"
+          aria-controls="themeOptions" title="Change appearance">
+    <span id="themeToggleIcon">🌲</span>
+    <span class="theme-toggle-label">Theme</span>
+    <span>⌄</span>
+  </button>
+
+  <div id="themeOptions" class="theme-options" hidden>
+    <button type="button" data-theme="forest">
+      <span class="theme-dot forest-dot"></span> Forest Dark
+    </button>
+    <button type="button" data-theme="light">
+      <span class="theme-dot light-dot"></span> Clean Light
+    </button>
+    <button type="button" data-theme="ocean">
+      <span class="theme-dot ocean-dot"></span> Ocean Blue
+    </button>
+    <button type="button" data-theme="sunset">
+      <span class="theme-dot sunset-dot"></span> Sunset Glow
+    </button>
+  </div>
+</div>
+
+<style>
+.theme-switcher {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  z-index: 2000;
+  font-family: inherit;
+}
+.theme-toggle {
+  display:flex; align-items:center; gap:9px;
+  padding:10px 14px;
+  border:1px solid var(--theme-border, #356449);
+  border-radius:12px;
+  background:var(--theme-panel, #0b2418);
+  color:var(--theme-text, #e5f5eb);
+  cursor:pointer;
+  box-shadow:0 5px 22px #0002;
+}
+.theme-options {
+  position:absolute; top:calc(100% + 8px); right:0;
+  width:175px; padding:7px;
+  border:1px solid var(--theme-border, #356449);
+  border-radius:13px;
+  background:var(--theme-panel, #0b2418);
+  box-shadow:0 12px 35px #0004;
+}
+.theme-options[hidden] { display:none; }
+.theme-options button {
+  display:flex; align-items:center; gap:10px;
+  width:100%; padding:11px 9px;
+  border:0; border-radius:8px;
+  background:transparent;
+  color:var(--theme-text, #e5f5eb);
+  text-align:left; cursor:pointer;
+}
+.theme-options button:hover,
+.theme-options button[aria-pressed="true"] {
+  background:var(--theme-hover, #183c29);
+}
+.theme-dot {
+  width:13px; height:13px; border-radius:50%;
+  border:1px solid #ffffff55;
+}
+.forest-dot { background:#32df91; }
+.light-dot { background:#f5f7f5; }
+.ocean-dot { background:#369cff; }
+.sunset-dot { background:#ff9c68; }
+
+body[data-theme="light"] {
+  --theme-text:#183327;
+  --theme-panel:#ffffff;
+  --theme-border:#d6e2da;
+  --theme-hover:#e9f7ed;
+  background-color:#edf5ef !important;
+  background-image:linear-gradient(135deg,#f4faf5,#e5f0e8) !important;
+  color:#183327;
+}
+body[data-theme="light"] .panel,
+body[data-theme="light"] .kpi,
+body[data-theme="light"] .project-card {
+  background:rgba(255,255,255,.93) !important;
+  border-color:#d5e4d9;
+  color:#183327;
+}
+body[data-theme="light"] .eyebrow,
+body[data-theme="light"] .panel h2,
+body[data-theme="light"] .kpi small,
+body[data-theme="light"] .kpi span,
+body[data-theme="light"] .project-card small {
+  color:#426b53;
+}
+body[data-theme="light"] table { color:#183327; }
+body[data-theme="light"] th { color:#426b53; }
+body[data-theme="light"] td { border-color:#e2ebe4; }
+body[data-theme="light"] .tx-filters input,
+body[data-theme="light"] .tx-filters select,
+body[data-theme="light"] .tx-field input,
+body[data-theme="light"] .tx-field select {
+  background:#fff; color:#183327; border-color:#cbdccf;
+}
+body[data-theme="light"] .mascot-message {
+  background:#fff; color:#183327; border-color:#c6e6d0;
+}
+
+body[data-theme="ocean"] {
+  --theme-text:#e5f3ff;
+  --theme-panel:#0a2035;
+  --theme-border:#23577a;
+  --theme-hover:#153b5b;
+  background-color:#061526 !important;
+  background-image:
+    linear-gradient(120deg,rgba(3,17,34,.96),rgba(6,43,68,.91)),
+    url("https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=2000&q=80") !important;
+  color:#e5f3ff;
+}
+body[data-theme="ocean"] .panel,
+body[data-theme="ocean"] .kpi,
+body[data-theme="ocean"] .project-card {
+  background:rgba(7,34,56,.87) !important;
+  border-color:#23577a;
+  color:#e5f3ff;
+}
+body[data-theme="ocean"] .kpi-icon { color:#65caff; }
+
+body[data-theme="sunset"] {
+  --theme-text:#fff0e8;
+  --theme-panel:#351d27;
+  --theme-border:#75404a;
+  --theme-hover:#542c3a;
+  background-color:#1c111c !important;
+  background-image:
+    linear-gradient(120deg,rgba(27,15,28,.95),rgba(71,29,43,.90)),
+    url("https://images.unsplash.com/photo-1472120435266-53107fd0c44a?auto=format&fit=crop&w=2000&q=80") !important;
+  color:#fff0e8;
+}
+body[data-theme="sunset"] .panel,
+body[data-theme="sunset"] .kpi,
+body[data-theme="sunset"] .project-card {
+  background:rgba(53,29,39,.88) !important;
+  border-color:#75404a;
+  color:#fff0e8;
+}
+body[data-theme="sunset"] .kpi-icon { color:#ffad7d; }
+
+@media(max-width:600px) {
+  .theme-switcher { top:10px; right:10px; }
+  .theme-toggle-label { display:none; }
+}
+</style>
+
+<script>
+(() => {
+  const body = document.body;
+  const toggle = document.getElementById("themeToggle");
+  const options = document.getElementById("themeOptions");
+  const icon = document.getElementById("themeToggleIcon");
+
+  if (!toggle || !options) return;
+
+  const themes = {
+    forest: { label: "Forest Dark", icon: "🌲" },
+    light:  { label: "Clean Light", icon: "☀️" },
+    ocean:  { label: "Ocean Blue", icon: "🌊" },
+    sunset: { label: "Sunset Glow", icon: "🌅" }
+  };
+
+  function applyTheme(theme) {
+    if (!themes[theme]) theme = "forest";
+
+    body.dataset.theme = theme;
+    icon.textContent = themes[theme].icon;
+    toggle.title = "Current theme: " + themes[theme].label;
+
+    options.querySelectorAll("[data-theme]").forEach(button => {
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.theme === theme)
+      );
+    });
+
+    try { localStorage.setItem("carboniq-theme", theme); } catch (_) {}
+  }
+
+  toggle.addEventListener("click", () => {
+    const isOpen = !options.hidden;
+    options.hidden = isOpen;
+    toggle.setAttribute("aria-expanded", String(!isOpen));
+  });
+
+  options.querySelectorAll("[data-theme]").forEach(button => {
+    button.addEventListener("click", () => {
+      applyTheme(button.dataset.theme);
+      options.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  document.addEventListener("click", event => {
+    if (!event.target.closest("#themeSwitcher")) {
+      options.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  let savedTheme = "forest";
+  try { savedTheme = localStorage.getItem("carboniq-theme") || "forest"; }
+  catch (_) {}
+  applyTheme(savedTheme);
+})();
+</script>
+
+</body>
+
+</html>
